@@ -1,0 +1,78 @@
+
+CREATE TABLE `alunos` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `nome` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `cpf` varchar(14) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `data_nascimento` date NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `cpf` (`cpf`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `professores` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `nome` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `cref` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `especialidade` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `cref` (`cref`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `planos` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `tipo_plano` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `valor_mensal` decimal(10,2) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `tipo_plano` (`tipo_plano`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `aulas` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `professor_id` int NOT NULL,
+  `nome` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `data_hora` datetime NOT NULL,
+  `vagas_totais` int NOT NULL,
+  `vagas_ocupadas` int NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `professor_id` (`professor_id`),
+  CONSTRAINT `aulas_ibfk_1` FOREIGN KEY (`professor_id`) REFERENCES `professores` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `matriculas` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `aluno_id` int NOT NULL,
+  `plano_id` int NOT NULL,
+  `data_inicio` date NOT NULL,
+  `data_fim` date NOT NULL,
+  `valor_contratado` decimal(10,2) NOT NULL,
+  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `aluno_id` (`aluno_id`),
+  KEY `plano_id` (`plano_id`),
+  CONSTRAINT `matriculas_ibfk_1` FOREIGN KEY (`aluno_id`) REFERENCES `alunos` (`id`),
+  CONSTRAINT `matriculas_ibfk_2` FOREIGN KEY (`plano_id`) REFERENCES `planos` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `inscricoes_aula` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `aula_id` int NOT NULL,
+  `aluno_id` int NOT NULL,
+  `data_inscricao` date NOT NULL,
+  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `aula_id` (`aula_id`),
+  KEY `aluno_id` (`aluno_id`),
+  CONSTRAINT `inscricoes_aula_ibfk_1` FOREIGN KEY (`aula_id`) REFERENCES `aulas` (`id`),
+  CONSTRAINT `inscricoes_aula_ibfk_2` FOREIGN KEY (`aluno_id`) REFERENCES `alunos` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `pagamentos` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `matricula_id` int NOT NULL,
+  `valor` decimal(10,2) NOT NULL,
+  `forma_pagamento` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `data_pagamento` date NOT NULL,
+  `referencia_mes` varchar(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `matricula_id` (`matricula_id`),
+  CONSTRAINT `pagamentos_ibfk_1` FOREIGN KEY (`matricula_id`) REFERENCES `matriculas` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
